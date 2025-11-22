@@ -1,52 +1,46 @@
+//
+//  ConversionChoice.swift
+//  LOTRConverter
+//
+//  Created by Macauley Treleaven on 22/11/2025.
+//
+
 import SwiftUI
 
-struct ConversionSection: View {
+struct ConversionChoice: View {
     
-    @State private var amount = ""
-    @FocusState private var typing
+    let image: ImageResource
+    let name: String
+    @Binding var amount: String
+    let isTyping: FocusState<Bool>.Binding
+    var keyboardAlignment: TextAlignment = .leading
     
-    
-    @Binding var currency: Currency
-    @Binding var showSelectCurrency: Bool
-    
-    @Binding var destinationCurrency: Currency
-    @Binding var destinationAmount: String
-    
-    var layoutDirection: LayoutDirection = .leftToRight
-    
-    let currencyTip = CurrencyTip()
+    init(image: ImageResource, name: String, amount: Binding<String>, isTyping: FocusState<Bool>.Binding, keyboardAlignment: TextAlignment = .leading) {
+        self.image = image
+        self.name = name
+        self._amount = amount
+        self.isTyping = isTyping
+        self.keyboardAlignment = keyboardAlignment
+    }
     
     var body: some View {
         VStack {
-            // Currency label
-            let label = CurrencyTip(currency, layoutDirection)
-                .onTapGesture {
-                    showSelectCurrency.toggle()
-                    currencyTip.invalidate(reason: .actionPerformed)
-                }
-            // we only want tip to appear over one label, we dont need it over both
-            if layoutDirection == .leftToRight {
-                label.popoverTip(currencyTip, arrowEdge: .bottom)
-            } else {
-                label
+            HStack {
+                Image(image)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(height: 33)
+                Text(name)
+                    .font(.headline)
+                    .foregroundStyle(.white)
+                Spacer(minLength: 0)
             }
-                
-            
-            // Text field for entering amount of currency
+            .padding(.bottom, -5)
             TextField("Amount", text: $amount)
                 .textFieldStyle(.roundedBorder)
-                .focused($typing)
-                .keyboardType(.decimalPad)
-            // adjust the text alignment based on
-                .multilineTextAlignment(layoutDirection == .leftToRight ? .leading : .trailing)
-        }
-        .onChange(of: amount) {
-            if typing {
-                destinationAmount = currency.convert(amount, to: destinationCurrency)
-                // print startement for tdebugging purpose.
-                // checking that the calculation is working
-                print("Destination Amount: \(destinationAmount) ")
-            }
+                .multilineTextAlignment(keyboardAlignment)
+                .focused(isTyping)
         }
     }
 }
+
